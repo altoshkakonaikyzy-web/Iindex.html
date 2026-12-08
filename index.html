@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Құпия Санта 🎅🎄</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{font-family:'Inter',system-ui,sans-serif;background:radial-gradient(circle at top right,#1e1b4b,#0f172a 55%,#064e3b 100%);background-attachment:fixed;min-height:100vh;overflow-x:hidden;color:#f1f5f9}
+h1,h2,.font-display{font-family:'Montserrat','Inter',sans-serif}
+.snowflake{position:fixed;top:-10px;color:rgba(255,255,255,.75);user-select:none;pointer-events:none;z-index:1;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0);opacity:.9}100%{transform:translateY(105vh) rotate(360deg);opacity:.2}}
+@keyframes popIn{0%{opacity:0;transform:scale(.85) translateY(20px)}60%{transform:scale(1.03) translateY(-4px)}100%{opacity:1;transform:none}}
+.animate-pop-in{animation:popIn .55s cubic-bezier(.16,1,.3,1) forwards}
+.custom-scroll::-webkit-scrollbar{width:6px}
+.custom-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:8px}
+</style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6 relative">
+<div id="snow-container" aria-hidden="true"></div>
+
+<main class="w-full max-w-md z-10 my-auto">
+  <div class="text-center mb-6">
+    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 to-red-700 shadow-lg mb-4 border border-rose-400/30 text-3xl">🎅</div>
+    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-emerald-200">Құпия Санта</h1>
+    <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-xs mx-auto leading-relaxed">Өз есіміңізді таңдап, кімге сыйлық сыйлайтыныңызды біліңіз ✨</p>
+    <div class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-bold">🎁 Сыйлық бюджеті: 5 000 ₸</div>
+  </div>
+
+  <section id="input-card" class="bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl">
+    <div class="bg-slate-900/50 border border-white/10 rounded-2xl p-4 mb-6 text-xs sm:text-sm text-slate-300 space-y-1.5">
+      <p class="font-semibold text-amber-300">📌 Маңызды ережелер:</p>
+      <ul class="list-disc list-inside space-y-1">
+        <li><b>Тек өз есіміңізді</b> таңдаңыз — таңдау құрылғыға бекітіледі!</li>
+        <li>Әр қызға тек <b>бір</b> адам түседі, ешкім <b>өзіне-өзі</b> түспейді.</li>
+        <li>Сыйлық сомасы: <b>5 000 ₸</b> шамасында.</li>
+      </ul>
+    </div>
+    <form id="santa-form" class="space-y-4" autocomplete="off">
+      <div class="relative">
+        <label for="name-input" class="block text-sm font-medium text-slate-200 mb-2">Сіздің есіміңіз кім?</label>
+        <div class="relative">
+          <input type="text" id="name-input" placeholder="Мысалы: Аружан немесе Ақерке.Қ" class="w-full bg-slate-900/70 border border-white/20 focus:border-amber-400 rounded-2xl px-4 py-3.5 pr-10 text-white placeholder-slate-400 outline-none text-base">
+          <button type="button" id="toggle-dropdown-btn" aria-label="Тізімді ашу" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5">▼</button>
+        </div>
+        <div id="dropdown-list" class="hidden absolute left-0 right-0 mt-2 bg-slate-900/95 border border-white/20 rounded-2xl shadow-2xl max-h-56 overflow-y-auto custom-scroll z-30 divide-y divide-white/5"></div>
+      </div>
+      <div id="error-box" class="hidden bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs sm:text-sm rounded-xl p-3"></div>
+      <button type="submit" class="w-full py-4 px-6 rounded-2xl font-bold text-base sm:text-lg text-slate-950 bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 active:scale-[0.98] shadow-lg flex items-center justify-center gap-2">
+        <span>Кімге сыйлық сыйлайтынымды білу</span><span class="text-xl">🎁</span>
+      </button>
+    </form>
+  </section>
+
+  <section id="reveal-card" class="hidden space-y-4 animate-pop-in">
+    <div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 shadow-2xl text-center">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">🔒 Бекітілген профиль</span>
+        <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-200 text-xs font-bold">5 000 ₸</span>
+      </div>
+      <p class="text-slate-300 text-sm sm:text-base">Сәлем, <span id="sender-display" class="font-bold text-white"></span>! Биыл сен мына арудың Құпия Сантасысың:</p>
+      <div class="my-5 relative overflow-hidden rounded-2xl bg-gradient-to-br from-rose-600/30 via-red-900/40 to-amber-600/30 border-2 border-amber-300/50 p-5">
+        <div>
+          <div class="text-3xl mb-1.5">🎄✨</div>
+          <h2 id="recipient-display" class="text-2xl sm:text-3xl font-black text-amber-300 tracking-wide"></h2>
+          <p class="text-xs text-rose-100/80 mt-1.5">Сыйлықты шын жүректен дайындаңыз! ❤️</p>
+        </div>
+        <div id="shield-overlay" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-4 z-10">
+          <span class="text-3xl mb-1">🙈</span>
+          <p class="text-sm font-semibold text-slate-200">Есім жасырылды</p>
+          <p class="text-xs text-slate-400 mt-0.5">Қайта көру үшін төмендегі батырманы басыңыз</p>
+        </div>
+      </div>
+      <div id="recipient-wishlist-wrapper" class="text-left bg-slate-900/60 border border-amber-300/25 rounded-2xl p-4 mb-4">
+        <h3 class="text-xs sm:text-sm font-bold text-amber-300 mb-2">🎁 <span id="recipient-wishlist-title">Виш-лист</span></h3>
+        <div id="recipient-wishlist-content" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line bg-slate-950/50 rounded-xl p-3 border border-white/5">Жүктелуде...</div>
+      </div>
+      <button type="button" id="toggle-privacy-btn" class="w-full py-3.5 px-4 rounded-2xl font-semibold text-sm bg-slate-800 hover:bg-slate-700 text-white border border-white/15 flex items-center justify-center gap-2">
+        <span id="privacy-icon">🙈</span><span id="privacy-text">Жасыру (екінші адам көріп қоймауы үшін)</span>
+      </button>
+    </div>
+
+    <div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 shadow-2xl">
+      <h3 class="font-display font-bold text-base sm:text-lg text-white mb-2">📝 Менің виш-листім</h3>
+      <p class="text-xs text-slate-300 mb-3 leading-relaxed">Өзіңе Санта болған қызға оңай болуы үшін <b>5 000 ₸</b> көлемінде не алғың келетінін жаз:</p>
+      <div class="flex flex-wrap gap-1.5 mb-3">
+        <button type="button" data-tag="Кітап / Күнделік" class="wish-tag text-[11px] bg-white/10 text-slate-200 px-2.5 py-1 rounded-lg border border-white/10">+ 📚 Кітап</button>
+        <button type="button" data-tag="Бьюти-бокс / Маскалар / Бальзам" class="wish-tag text-[11px] bg-white/10 text-slate-200 px-2.5 py-1 rounded-lg border border-white/10">+ 💄 Косметика</button>
+        <button type="button" data-tag="Тәттілер жинағы / Шай" class="wish-tag text-[11px] bg-white/10 text-slate-200 px-2.5 py-1 rounded-lg border border-white/10">+ 🍫 Тәттілер</button>
+        <button type="button" data-tag="Жылы шұлық / Қолғап / Кружка" class="wish-tag text-[11px] bg-white/10 text-slate-200 px-2.5 py-1 rounded-lg border border-white/10">+ ☕ Жылы сыйлық</button>
+      </div>
+      <textarea id="my-wishlist-input" rows="3" maxlength="400" placeholder="Мысалы: хош иісті шам, қолға арналған крем немесе шоколад..." class="w-full bg-slate-900/75 border border-white/20 focus:border-amber-400 rounded-2xl p-3.5 text-sm text-white placeholder-slate-400 outline-none resize-none"></textarea>
+      <div class="flex items-center justify-between mt-3 gap-3">
+        <span id="wishlist-status" class="text-xs font-medium text-emerald-300"></span>
+        <button type="button" id="save-wishlist-btn" class="py-2.5 px-5 rounded-xl font-bold text-xs sm:text-sm text-slate-950 bg-gradient-to-r from-emerald-300 to-teal-400 ml-auto">Қалауымды сақтау ✓</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="mt-8 text-center text-xs text-slate-400/80">
+    <p>Барлық 22 қатысушыға арналған жүйе • Бюджет: 5 000 ₸</p>
+    <button type="button" id="open-admin-btn" class="mt-2 text-slate-500 hover:text-slate-300 underline">Ұйымдастырушы</button>
+  </footer>
+</main>
+
+<div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+  <div class="w-full max-w-md max-h-[85vh] bg-slate-900 border border-white/15 rounded-3xl p-5 flex flex-col">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-display font-bold text-white">🔑 Ұйымдастырушы</h3>
+      <button type="button" id="close-admin-btn" class="text-slate-400 hover:text-white text-xl px-2" aria-label="Жабу">✕</button>
+    </div>
+    <div id="admin-auth-step" class="space-y-3">
+      <input type="password" inputmode="numeric" id="admin-pin-input" placeholder="PIN" class="w-full bg-slate-800 border border-white/20 rounded-xl px-4 py-3 text-white outline-none">
+      <p id="admin-pin-error" class="hidden text-xs text-rose-300">PIN қате.</p>
+      <button type="button" id="verify-pin-btn" class="w-full py-3 rounded-xl font-bold bg-amber-400 text-slate-950">Кіру</button>
+    </div>
+    <div id="admin-list-step" class="hidden flex-1 overflow-hidden flex flex-col">
+      <div id="audit-badge" class="mb-3 p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs"></div>
+      <div class="overflow-y-auto custom-scroll flex-1 mb-3">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="text-slate-400 border-b border-white/10 sticky top-0 bg-slate-900"><tr><th class="py-2 px-2">#</th><th class="py-2 px-2">Санта</th><th class="py-2 px-2">Кімге сыйлайды</th></tr></thead>
+          <tbody id="admin-pairs-tbody" class="divide-y divide-white/5"></tbody>
+        </table>
+      </div>
+      <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
+        <span class="text-slate-400">Осы телефондағы құлыпты ашу:</span>
+        <button type="button" id="admin-unlock-device-btn" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-400/30 font-medium">Құрылғыны босату</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ⬇️ Firebase Console → Project settings → Your apps → firebaseConfig мәндерін осында қойыңыз */
+const FIREBASE_CONFIG = {
+  apiKey: "СЮДА_apiKey",
+  authDomain: "СЮДА_authDomain",
+  projectId: "СЮДА_projectId",
+  storageBucket: "СЮДА_storageBucket",
+  messagingSenderId: "СЮДА_messagingSenderId",
+  appId: "СЮДА_appId"
+};
+
+const PARTICIPANTS = ["Аружан","Ханшайым","Шұғыла","Балжан","Зарина","Еркежан","Лаура","Адия","Ақнұр","Мерей","Гүлім","Балнұр","Әли","Аяулы","Дильназ","Шырай","Ақерке.Қ","Алтынай","Ақерке.Ж","Еркетаң","Шаттық","Айдана"];
+const SECRET_SEED = "QAZAQ_SECRET_SANTA_2026_GIRLS_EDITION_V1";
+const ADMIN_PIN = "2026";
+const STORAGE_KEY = "qupiya_santa_2026_locked_user";
+
+/* Детерминистік PRNG + бір үлкен цикл: ешкім өзіне түспейді, қайталану жоқ */
+function xmur3(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=(h<<13)|(h>>>19);}return function(){h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return(h^=h>>>16)>>>0;};}
+function mulberry32(a){return function(){let t=(a+=0x6D2B79F5);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function makeMap(list,seed){
+  const rand=mulberry32(xmur3(seed)());
+  const s=[...list];
+  for(let i=s.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[s[i],s[j]]=[s[j],s[i]];}
+  const m=new Map();
+  s.forEach((g,i)=>m.set(g,s[(i+1)%s.length]));
+  return m;
+}
+const SANTA_MAP = makeMap(PARTICIPANTS, SECRET_SEED);
+
+function normalizeText(s){return s.toLowerCase().trim().replace(/\s+/g,'').replace(/[,._-]/g,'');}
+function fuzzy(s){return normalizeText(s).replace(/ә/g,'а').replace(/қ/g,'к').replace(/[ұү]/g,'у').replace(/і/g,'и').replace(/ғ/g,'г').replace(/ң/g,'н').replace(/[өо]/g,'о').replace(/һ/g,'х');}
+function findParticipant(raw){
+  const c=raw.trim(); if(!c) return {status:"empty"};
+  const exact=PARTICIPANTS.find(p=>p.toLowerCase()===c.toLowerCase());
+  if(exact) return {status:"match",name:exact};
+  const n=normalizeText(c);
+  const nm=PARTICIPANTS.filter(p=>normalizeText(p)===n);
+  if(nm.length===1) return {status:"match",name:nm[0]};
+  if(n==="ақерке"||n==="акерке") return {status:"ambiguous",message:"Тізімде екі Ақерке бар! Таңдаңыз: <b>Ақерке.Қ</b> немесе <b>Ақерке.Ж</b>"};
+  const f=fuzzy(c);
+  const fm=PARTICIPANTS.filter(p=>fuzzy(p)===f);
+  if(fm.length===1) return {status:"match",name:fm[0]};
+  if(fm.length>1) return {status:"ambiguous",message:"Бірнеше ұқсас есім: <b>"+fm.join(", ")+"</b>. Тізімнен таңдаңыз."};
+  return {status:"not_found",message:"Мұндай есім табылмады. Тізімнен таңдап көріңіз 👇"};
+}
+
+const $=id=>document.getElementById(id);
+const nameInput=$("name-input"), dropdownList=$("dropdown-list"), errorBox=$("error-box");
+const inputCard=$("input-card"), revealCard=$("reveal-card");
+const shield=$("shield-overlay"), wishWrap=$("recipient-wishlist-wrapper");
+const wishContent=$("recipient-wishlist-content"), myWish=$("my-wishlist-input");
+const saveBtn=$("save-wishlist-btn"), statusEl=$("wishlist-status");
+let isHidden=false, activeGiver=null, db=null, fdb=null, unsubs=[], myLoaded=false;
+
+/* ---- Виш-листтер (Firebase Firestore) ---- */
+const wishDoc=name=>doc(fdb,"wishlists","w"+PARTICIPANTS.indexOf(name));
+
+async function initDb(){
+  try{
+    if(FIREBASE_CONFIG.apiKey.startsWith("СЮДА")){
+      wishContent.textContent="Firebase конфиг әлі қойылмаған.";return;
+    }
+    const app=initializeApp(FIREBASE_CONFIG);
+    const auth=getAuth(app);
+    fdb=getFirestore(app);
+    await signInAnonymously(auth);
+    db=true;
+    if(activeGiver) subscribe(activeGiver);
+  }catch(e){console.error(e);wishContent.textContent="Желіге қосылу мүмкін болмады.";}
+}
+function subscribe(giver){
+  unsubs.forEach(u=>{try{u();}catch(e){}}); unsubs=[]; myLoaded=false;
+  if(!db) return;
+  const target=SANTA_MAP.get(giver);
+  unsubs.push(onSnapshot(wishDoc(target),snap=>{
+    const t=snap.exists()?String(snap.data().wishlist||"").trim():"";
+    wishContent.textContent=t||"Әзірге виш-лист толтырылмаған, кейінірек қарап көріңіз ✨";
+    wishContent.classList.toggle("italic",!t);
+    wishContent.classList.toggle("text-slate-400",!t);
+  },e=>{console.error(e);wishContent.textContent="Виш-листті жүктеу мүмкін болмады.";}));
+  unsubs.push(onSnapshot(wishDoc(giver),snap=>{
+    if(!myLoaded){myLoaded=true;if(snap.exists())myWish.value=String(snap.data().wishlist||"");}
+  },e=>console.error(e)));
+}
+async function saveMyWishlist(){
+  if(!activeGiver) return;
+  if(!db){statusEl.textContent="Желіге қосылу күтілуде...";statusEl.className="text-xs font-medium text-amber-300";return;}
+  saveBtn.disabled=true; saveBtn.textContent="Сақталуда...";
+  try{
+    await setDoc(wishDoc(activeGiver),{name:activeGiver,wishlist:myWish.value.trim(),updatedAt:Date.now()});
+    statusEl.textContent="✅ Сақталды! Сіздің Сантаңыз көре алады.";statusEl.className="text-xs font-medium text-emerald-300";
+  }catch(e){
+    console.error(e);
+    statusEl.textContent="❌ Сақтау кезінде қате шықты.";statusEl.className="text-xs font-medium text-rose-400";
+  }finally{saveBtn.disabled=false;saveBtn.textContent="Қалауымды сақтау ✓";}
+}
+saveBtn.addEventListener("click",saveMyWishlist);
+document.querySelectorAll(".wish-tag").forEach(b=>b.addEventListener("click",()=>{
+  const t=b.getAttribute("data-tag"),c=myWish.value.trim();
+  myWish.value=c?c+", "+t:t; myWish.focus();
+}));
+
+/* ---- Есім таңдау ---- */
+function renderDropdown(filter=""){
+  const q=filter.trim().toLowerCase();
+  const list=PARTICIPANTS.filter(n=>n.toLowerCase().includes(q)||normalizeText(n).includes(normalizeText(q)));
+  dropdownList.innerHTML="";
+  if(!list.length){const d=document.createElement("div");d.className="px-4 py-3 text-xs text-slate-400";d.textContent="Есім табылмады...";dropdownList.appendChild(d);return;}
+  list.forEach(name=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="w-full text-left px-4 py-3 text-sm text-slate-200 hover:bg-amber-400/20 flex items-center justify-between";
+    const a=document.createElement("span");a.textContent=name;
+    const c=document.createElement("span");c.className="text-xs text-slate-500";c.textContent="Таңдау →";
+    b.append(a,c);
+    b.addEventListener("click",()=>{nameInput.value=name;dropdownList.classList.add("hidden");errorBox.classList.add("hidden");});
+    dropdownList.appendChild(b);
+  });
+}
+nameInput.addEventListener("focus",()=>{renderDropdown(nameInput.value);dropdownList.classList.remove("hidden");});
+nameInput.addEventListener("input",()=>{errorBox.classList.add("hidden");renderDropdown(nameInput.value);dropdownList.classList.remove("hidden");});
+$("toggle-dropdown-btn").addEventListener("click",()=>{
+  if(dropdownList.classList.contains("hidden")){renderDropdown("");dropdownList.classList.remove("hidden");nameInput.focus();}
+  else dropdownList.classList.add("hidden");
+});
+
+function setPrivacy(hidden){
+  isHidden=hidden;
+  shield.classList.toggle("hidden",!hidden);
+  wishWrap.classList.toggle("hidden",hidden);
+  $("privacy-icon").textContent=hidden?"👁️":"🙈";
+  $("privacy-text").textContent=hidden?"Қайта көру":"Жасыру (екінші адам көріп қоймауы үшін)";
+}
+function showResult(giver,fire=true){
+  const target=SANTA_MAP.get(giver); if(!target) return;
+  activeGiver=giver;
+  try{localStorage.setItem(STORAGE_KEY,giver);}catch(e){}
+  $("sender-display").textContent=giver;
+  $("recipient-display").textContent=target;
+  $("recipient-wishlist-title").textContent=target+" — виш-листі:";
+  setPrivacy(false);
+  inputCard.classList.add("hidden");
+  revealCard.classList.remove("hidden");
+  subscribe(giver);
+  if(fire && typeof confetti==="function") confetti({particleCount:80,spread:70,origin:{y:.6},colors:['#fbbf24','#f43f5e','#34d399','#ffffff']});
+}
+$("santa-form").addEventListener("submit",e=>{
+  e.preventDefault(); dropdownList.classList.add("hidden");
+  const r=findParticipant(nameInput.value);
+  if(r.status==="empty"){errorBox.textContent="Алдымен өз есіміңізді жазыңыз немесе тізімнен таңдаңыз 👆";errorBox.classList.remove("hidden");return;}
+  if(r.status==="ambiguous"||r.status==="not_found"){errorBox.innerHTML=r.message;errorBox.classList.remove("hidden");renderDropdown("");dropdownList.classList.remove("hidden");return;}
+  errorBox.classList.add("hidden"); showResult(r.name,true);
+});
+$("toggle-privacy-btn").addEventListener("click",()=>setPrivacy(!isHidden));
+
+/* ---- Ұйымдастырушы ---- */
+const adminModal=$("admin-modal"), pinInput=$("admin-pin-input");
+$("open-admin-btn").addEventListener("click",()=>{
+  pinInput.value="";$("admin-pin-error").classList.add("hidden");
+  $("admin-auth-step").classList.remove("hidden");$("admin-list-step").classList.add("hidden");
+  adminModal.classList.remove("hidden");pinInput.focus();
+});
+$("close-admin-btn").addEventListener("click",()=>adminModal.classList.add("hidden"));
+adminModal.addEventListener("click",e=>{if(e.target===adminModal)adminModal.classList.add("hidden");});
+function renderAdminTable(){
+  const tb=$("admin-pairs-tbody");tb.innerHTML="";
+  const recv=new Set();let self=0;
+  PARTICIPANTS.forEach((g,i)=>{
+    const r=SANTA_MAP.get(g);recv.add(r);if(g===r)self++;
+    const tr=document.createElement("tr");
+    [String(i+1),g,r].forEach((t,k)=>{const td=document.createElement("td");td.className="py-2.5 px-2 "+(k===0?"text-slate-500":k===1?"font-medium text-slate-200":"font-semibold text-amber-300");td.textContent=t;tr.appendChild(td);});
+    tb.appendChild(tr);
+  });
+  $("audit-badge").textContent=(recv.size===PARTICIPANTS.length&&self===0)
+    ?"✅ Тексерілді: "+PARTICIPANTS.length+" жұп бірегей, қайталану жоқ."
+    :"⚠️ Қате табылды!";
+}
+function checkPin(){
+  if(pinInput.value.trim()===ADMIN_PIN){
+    $("admin-pin-error").classList.add("hidden");
+    $("admin-auth-step").classList.add("hidden");$("admin-list-step").classList.remove("hidden");
+    renderAdminTable();
+  } else $("admin-pin-error").classList.remove("hidden");
+}
+$("verify-pin-btn").addEventListener("click",checkPin);
+pinInput.addEventListener("keydown",e=>{if(e.key==="Enter")checkPin();});
+$("admin-unlock-device-btn").addEventListener("click",()=>{
+  try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+  unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];
+  activeGiver=null;nameInput.value="";myWish.value="";
+  revealCard.classList.add("hidden");inputCard.classList.remove("hidden");
+  adminModal.classList.add("hidden");
+});
+
+/* ---- Қар және іске қосу ---- */
+function createSnow(){
+  const c=$("snow-container");
+  for(let i=0;i<28;i++){
+    const f=document.createElement("div");f.className="snowflake";
+    f.textContent=i%3===0?"❄":"•";
+    f.style.left=Math.random()*100+"vw";f.style.fontSize=(Math.random()*12+8)+"px";
+    f.style.animationDuration=(Math.random()*8+7)+"s";f.style.animationDelay=(Math.random()*5)+"s";
+    c.appendChild(f);
+  }
+}
+createSnow();
+try{
+  const saved=localStorage.getItem(STORAGE_KEY);
+  if(saved&&SANTA_MAP.has(saved)) showResult(saved,false);
+}catch(e){}
+initDb();
+</script>
+</body>
+</html>
